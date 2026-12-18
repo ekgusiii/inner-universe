@@ -365,8 +365,9 @@
     startOff = { x: side * Math.abs(Math.cos(a)) * r, y: Math.sin(a) * r, r: r };
     startLevel = Math.max(1, Math.min(5, Math.round((r - rmin) / rng * 4) + 1));
     orb.x = cx + startOff.x; orb.y = cy + startOff.y;
-    say('지금 마음의 심지는\n어디에 있어?');
+    say('내면의 우주에\n들어왔어.');
     runSeq([
+      { d: 3000, f: function () { if (stage === 'wick0') say('지금 마음의 심지는\n어디에 있어?'); } },
       { d: 3200, f: function () { if (stage === 'wick0') say('그냥 바라봐.\n어디에 있든 괜찮아.'); } },
       { d: 2400, f: function () { if (stage === 'wick0') rows('rowStart'); } }
     ]);
