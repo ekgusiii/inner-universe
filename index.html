@@ -61,7 +61,7 @@
     <div class="row" id="rowStart"><button class="ghost" id="startObs" style="flex:1">내면의 우주 관측하기</button></div>
     <div class="row" id="rowName"><input id="word" maxlength="12" placeholder="한 단어" autocomplete="off"><button id="go">띄우기</button></div>
     <div class="row" id="rowSwap"><input id="word2" maxlength="12" placeholder="다른 심상" autocomplete="off"><button id="swap">바꾸기</button></div>
-    <div class="row" id="rowNext"><button class="ghost" id="toWick" style="flex:1">이대로 심지로</button></div>
+    <div class="row" id="rowNext"><button class="ghost" id="toWick" style="flex:1">이 심상에 심지 놓기</button></div>
     <div class="row" id="rowEnd"><button class="ghost" id="again" style="flex:1">다시 관측</button></div>
     <div class="row" id="rowChoice"><button id="feel" style="flex:1">오감으로 느껴보기</button><button class="ghost" id="endNow" style="flex:1">이대로 끝내기</button></div>
     <div class="row" id="rowSense"><button class="ghost" id="senseNext" style="flex:1">다음</button></div>
@@ -343,6 +343,8 @@
     });
   }
 
+  // 받침 유무에 따라 조사 선택: josa(단어, 받침 있을 때, 받침 없을 때)
+  function josa(w, a, b) { var c = (w || '').charCodeAt((w || '').length - 1), hasJong = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; return hasJong ? a : b; }
   var msgEl = $('msg');
   function say(t) { msgEl.classList.add('fade'); setTimeout(function () { msgEl.textContent = t; msgEl.classList.remove('fade'); }, 280); }
   function rows(name) { ['rowStart', 'rowName', 'rowSwap', 'rowNext', 'rowEnd', 'rowChoice', 'rowSense'].forEach(function (r) { $(r).classList.toggle('on', r === name); }); }
@@ -358,7 +360,7 @@
   var words = [], star = null, parts = [], ghost = [];
   var orb = { x: 0, y: 0, calm: 0, held: false }, startOff = { x: 0, y: 0, r: 0 }, startLevel = 3;
 
-  function say0() { say('하늘을 천천히 훑어봐.\n마음이 머무는 곳에서 멈춰.'); rows(null); }
+  function say0() { say('하늘을 천천히 훑어봐.\n마음에 이미지 하나가 떠오르면 멈춰.'); rows(null); }
   function startWick0() {
     stage = 'wick0'; rows(null); orb.calm = 0; orb.held = false;
     var cx = W / 2, cy = H * .42, side = Math.random() < .5 ? -1 : 1, a = Math.PI * (.1 + Math.random() * .8), rmin = R * 1.2, rng = R * .6, r = rmin + Math.random() * rng;
@@ -468,8 +470,8 @@
     $('word').value = ''; $('word').blur();
     words.push(v); rows(null); stage = 'float'; spawnStar(v, 0, 0);
     runSeq([
-      { d: 1800, f: function () { say('"' + v + '"\n그냥 지금 떠오른 모습이야. 잠깐 바라봐.'); } },
-      { d: 5700, f: function () { say('이제 눈앞의 다른 것에 시선을 옮겨봐.\n어떤 심상이 떠올라?'); rows('rowSwap'); stage = 'swap'; $('word2').focus(); } }
+      { d: 1800, f: function () { say('실제 ' + v + josa(v, '이', '가') + ' 아니라,\n내면에 떠오른 ' + v + '의 심상이야.'); } },
+      { d: 5700, f: function () { say('의미를 붙잡을 필요 없어.\n언제든 다른 심상을 띄울 수 있어.'); rows('rowSwap'); stage = 'swap'; $('word2').focus(); } }
     ]);
   }
   function submitSwap() {
@@ -478,9 +480,9 @@
     disperse(); words.push(v);
     spawnStar(v, words.length - 1, CONFIG.object.swap.gapMs);
     rows(null); stage = 'float';
-    say('앞의 심상이 물러났어.\n이제 떠오르는 건 "' + v + '".');
+    var pv = words[words.length - 2] || ''; say('"' + pv + '"' + josa(pv, '은', '는') + ' 물러나고,\n"' + v + '"' + josa(v, '이', '가') + ' 떠올랐어.');
     runSeq([
-      { d: 7600, f: function () { say('더 바꿔봐도 되고,\n이대로 심지로 가도 돼.'); rows('rowSwap'); $('rowNext').classList.add('on'); stage = 'swap'; } }
+      { d: 7600, f: function () { say('또 바꿔도 되고,\n이 심상에 심지를 놓아도 돼.'); rows('rowSwap'); $('rowNext').classList.add('on'); stage = 'swap'; } }
     ]);
   }
   $('go').addEventListener('click', submitName);
@@ -492,33 +494,33 @@
   function toWick() {
     rows(null); stage = 'wick'; orb.calm = 0; orb.held = false;
     orb.x = W / 2 + startOff.x; orb.y = H * .42 + startOff.y;
-    say('처음에 봤던 심지야.\n끌어서 내 심상 가운데로 돌려놔.');
+    say('심지를 끌어서\n네가 고른 심상 가운데로 가져와.');
   }
   function finish() {
     stage = 'done'; SFX.merge();
     var rec = { t: Date.now(), words: words.slice(), wick: startLevel, assets: usedAssets.map(function (i) { return ASSETS[i].id; }) };
     try { var all = JSON.parse(localStorage.getItem('inner-universe') || '[]'); all.push(rec); localStorage.setItem('inner-universe', JSON.stringify(all)); } catch (_) {}
-    say('심지가 "' + words[words.length - 1] + '" 안에서 고요해졌어.'); rows(null);
-    runSeq([{ d: 3400, f: function () { if (stage === 'done') { say('이 별에 조금 더\n머물러볼래?'); rows('rowChoice'); } } }]);
+    say('심지가 "' + words[words.length - 1] + '" 안에 놓였어.\n네가 고른 곳이야.'); rows(null);
+    runSeq([{ d: 3400, f: function () { if (stage === 'done') { say('이 별에\n조금 더 머물러볼래?'); rows('rowChoice'); } } }]);
   }
   // 오감으로 느껴보기: 한 단계씩, 내가 넘길 때까지 머문다 (확대해서 봐도 됨)
   var SENSE = [
-    '"{w}"{p} 심상으로 떠올랐네.\n판단없이 천천히 바라봐.',
-    '"{w}"\n이 별의 윤곽은 어떻게 생겼어?\n둥근지, 번지는지, 날카로운지.',
-    '"{w}"\n가장 짙은 곳과 가장 밝은 곳은\n무슨 색이야?',
-    '"{w}"\n이 별에 손을 대본다면\n차가운지 따뜻한지, 부드러운지 거친지.',
-    '"{w}"\n이 별에서 나는 소리가 있다면?',
-    '"{w}"\n이 별의 냄새와 맛은 어때?\n떠오르는 대로 두면 돼.'
+    '"{w}"{p} 떠올랐던 이 별을\n판단 없이 천천히 바라봐.',
+    '"{w}"\n이 별의 윤곽은 어떤 모양이야?\n둥글어도, 흐릿해도 괜찮아.',
+    '"{w}"\n가장 밝은 곳과 가장 짙은 곳은\n어떤 색이야?',
+    '"{w}"\n손을 대본다면\n차가울까, 따뜻할까? 부드러울까, 거칠까?',
+    '"{w}"\n이 별에서 들리는 소리가 있다면?\n없다면 없는 대로 괜찮아.',
+    '"{w}"\n이 별의 냄새나 맛은 어떨까?\n떠오르는 것만 느껴봐.'
   ], senseI = 0;
   var sd = 0, sdT = 0;  // 오감 단계에서 행성 사진을 뒤로 물리는 정도 (0 보임 ~ 1 거의 사라짐)
   function senseStep() {
-    if (senseI >= SENSE.length) { sdT = 0; say('충분해.\n느낀 건 그대로 가져가.'); rows('rowEnd'); return; }
+    if (senseI >= SENSE.length) { sdT = 0; say('여기까지야.\n느낀 것은 그대로 두면 돼.'); rows('rowEnd'); return; }
     var sw = words[words.length - 1] || '', sc = sw.charCodeAt(sw.length - 1), sp = (sc >= 0xAC00 && sc <= 0xD7A3 && (sc - 0xAC00) % 28) ? '이' : '가';
     say(SENSE[senseI].replace('{w}', sw).replace('{p}', sp)); $('senseNext').textContent = senseI === SENSE.length - 1 ? '마치기' : '다음'; rows('rowSense');
   }
   $('feel').addEventListener('click', function () { senseI = 0; stage = 'sense'; senseStep(); });
   $('senseNext').addEventListener('click', function () { senseI++; senseStep(); });
-  $('endNow').addEventListener('click', function () { say('이대로 충분해.'); rows('rowEnd'); });
+  $('endNow').addEventListener('click', function () { say('여기까지야.\n네가 고른 심상이었어.'); rows('rowEnd'); });
   $('again').addEventListener('click', function () {
     zoom = zc = 1; sd = sdT = 0; words = []; usedAssets = []; epoch++; fading = []; star = null; ghost = []; parts = []; ox = oy = moved = 0; prog = 0; startWick0();
   });
@@ -559,14 +561,14 @@
     var ly = vh * .86; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 8;
     x.font = '15px sans-serif'; x.fillStyle = 'rgba(240,238,248,' + lab * .92 + ')'; x.fillText(V.word, cx, ly);
     x.font = '12px sans-serif'; x.fillStyle = 'rgba(232,230,242,' + lab * .45 + ')';
-    x.fillText(a ? a.name : '그때는 사진이 기록되지 않았어', cx, ly + 20); x.shadowBlur = 0;
+    x.fillText(a ? a.name : '이 심상의 사진은 남아 있지 않아', cx, ly + 20); x.shadowBlur = 0;
     V.raf = requestAnimationFrame(vFrame);
   }
 
   function drawMap() {
     var list = $('mapList'), all = []; list.innerHTML = '';
     try { all = JSON.parse(localStorage.getItem('inner-universe') || '[]'); } catch (_) {}
-    if (!all.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = '아직 고요해.\n찫 별이 떠오르면 여기에 남아.'; e.style.whiteSpace = 'pre-line'; list.appendChild(e); return; }
+    if (!all.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = '아직 띄운 심상이 없어.\n첫 별이 떠오르면 여기에 남아.'; e.style.whiteSpace = 'pre-line'; list.appendChild(e); return; }
     all.slice().reverse().forEach(function (r) {
       var d = new Date(r.t), day = document.createElement('div'); day.className = 'day';
       var h = document.createElement('div'); h.className = 'd'; h.textContent = (r.wick ? '심지 밖 ' + r.wick + ' → 안   ·   ' : '') + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); day.appendChild(h);
@@ -610,7 +612,7 @@
       if (moved > 220 && !drag) { if (!lastMove) lastMove = now; prog = Math.min(1, (now - lastMove) / 1300); }
       if (prog > 0) { g.strokeStyle = 'rgba(235,240,255,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R2 + 7, -1.5708, -1.5708 + 6.283 * prog); g.stroke();
         g.fillStyle = 'rgba(190,200,255,' + (.10 * prog) + ')'; g.beginPath(); g.arc(cx, cy, R2, 0, 6.283); g.fill(); }
-      if (prog >= 1) { stage = 'name'; say('여기야.\n지금 마음에 떠 있는 심상을\n한 단어로 적어봐.'); rows('rowName'); setTimeout(function () { $('word').focus(); }, 400); }
+      if (prog >= 1) { stage = 'name'; say('지금 떠오른 이미지 하나를\n한 단어로 적어봐.'); rows('rowName'); setTimeout(function () { $('word').focus(); }, 400); }
     }
 
     // 흩어진 글자
