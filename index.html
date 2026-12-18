@@ -58,7 +58,7 @@
   <button id="sndBtn" class="ghost" aria-label="소리">소리 켬</button>
   <div id="ui">
     <div id="msg"></div>
-    <div class="row" id="rowStart"><button class="ghost" id="startObs" style="flex:1">관측 시작</button></div>
+    <div class="row" id="rowStart"><button class="ghost" id="startObs" style="flex:1">내면의 우주 관측하기</button></div>
     <div class="row" id="rowName"><input id="word" maxlength="12" placeholder="한 단어" autocomplete="off"><button id="go">띄우기</button></div>
     <div class="row" id="rowSwap"><input id="word2" maxlength="12" placeholder="다른 심상" autocomplete="off"><button id="swap">바꾸기</button></div>
     <div class="row" id="rowNext"><button class="ghost" id="toWick" style="flex:1">이대로 심지로</button></div>
@@ -365,13 +365,11 @@
     startOff = { x: side * Math.abs(Math.cos(a)) * r, y: Math.sin(a) * r, r: r };
     startLevel = Math.max(1, Math.min(5, Math.round((r - rmin) / rng * 4) + 1));
     orb.x = cx + startOff.x; orb.y = cy + startOff.y;
-    say('숨을 천천히\n내쉬어봐.');
+    say('바깥을 향하던 시선을\n잠시 거두어 봐.');
     runSeq([
-      { d: 3200, f: function () { if (stage === 'wick0') say('이제 의식을\n너의 안에 두어봐.'); } },
-      { d: 3200, f: function () { if (stage === 'wick0') say('너의 안에도\n하나의 우주가 있어.'); } },
-      { d: 3200, f: function () { if (stage === 'wick0') say('떠오르는 이미지를\n가만히 바라봐.'); } },
-      { d: 3200, f: function () { if (stage === 'wick0') say('지금 마음의 심지는\n어디에 있어?'); } },
-      { d: 3200, f: function () { if (stage === 'wick0') say('그냥 바라봐.\n어디에 있든 괜찮아.'); } },
+      { d: 3200, f: function () { if (stage === 'wick0') say('너의 의식을\n내면의 우주로 가져와.'); } },
+      { d: 3200, f: function () { if (stage === 'wick0') say('그곳에 떠오르는 것을\n가만히 바라봐.'); } },
+      { d: 3200, f: function () { if (stage === 'wick0') say('무엇이 떠오르든,\n그저 하나의 심상일 뿐이야.'); } },
       { d: 2400, f: function () { if (stage === 'wick0') rows('rowStart'); } }
     ]);
   }
