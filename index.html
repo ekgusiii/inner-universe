@@ -455,7 +455,9 @@
     };
   })();
 
-  function addStar(label, asset, n) { evictAssets([asset].concat(fading.map(function (f) { return f.star.asset; }))); var sz = CONFIG.object.sizeByIndex; star = { label: label, t0: performance.now(), asset: asset, n: n, scale: sz[Math.min(n, sz.length - 1)] }; SFX.appear(n > 0); }
+  function addStar(label, asset, n) { evictAssets([asset].concat(fading.map(function (f) { return f.star.asset; }))); var sz = CONFIG.object.sizeByIndex; star = { label: label, t0: performance.now(), asset: asset, n: n, scale: sz[Math.min(n, sz.length - 1)] }; SFX.appear(n > 0);
+    if (n === 0 && firstStarCb) { var cb = firstStarCb; firstStarCb = null; setTimeout(cb, CONFIG.object.fadeInMs + 600); } }  // 첫 심상: 천체가 충분히 나타난 뒤 안내 1회
+  var firstStarCb = null;
   // 이전 심상은 흩어지지 않고 opacity로 부드럽게 사라진다
   var fading = [];
   function disperse() {
@@ -469,10 +471,12 @@
     var v = $('word').value.trim(); if (!v) return;
     $('word').value = ''; $('word').blur();
     words.push(v); rows(null); stage = 'float'; spawnStar(v, 0, 0);
-    runSeq([
-      { d: 1800, f: function () { say('실제 ' + v + josa(v, '이', '가') + ' 아니라\n떠오른 이미지야.'); } },
-      { d: 5700, f: function () { say('다른 것을 떠올려 봐.'); rows('rowSwap'); stage = 'swap'; $('word2').focus(); } }
-    ]);
+    var e = epoch;
+    firstStarCb = function () {
+      if (e !== epoch || stage !== 'float') return;
+      say(v + josa(v, '을', '를') + ' 떠올렸지만,\n지금 네 앞에 ' + v + josa(v, '이', '가') + ' 있는 건 아니야.\n네 안에 ' + v + '의 심상이\n떠올랐을 뿐이야.');
+      runSeq([{ d: 5200, f: function () { say('다른 것을 떠올려 봐.'); rows('rowSwap'); stage = 'swap'; $('word2').focus(); } }]);
+    };
   }
   function submitSwap() {
     var v = $('word2').value.trim(); if (!v) return;
